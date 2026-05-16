@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.codexbar" path="/org/gnome/shell/extensions/codexbar/">
+    <key name="command-path" type="s">
+      <default>'codexbar'</default>
+      <summary>CodexBar CLI command path</summary>
+      <description>Command used by the extension to fetch provider status JSON.</description>
+    </key>
+    <key name="refresh-interval-seconds" type="i">
+      <range min="30" max="3600"/>
+      <default>300</default>
+      <summary>Refresh interval in seconds</summary>
+      <description>How often the extension refreshes provider status.</description>
+    </key>
+    <key name="enabled-providers" type="as">
+      <default>['codex', 'claude']</default>
+      <summary>Enabled providers</summary>
+      <description>Provider IDs passed to codexbar status --json. The extension still reads only CLI JSON output.</description>
+    </key>
+    <key name="source-mode" type="s">
+      <choices>
+        <choice value="cli"/>
+        <choice value="auto"/>
+        <choice value="oauth"/>
+        <choice value="api"/>
+        <choice value="web"/>
+      </choices>
+      <default>'cli'</default>
+      <summary>Provider source mode</summary>
+      <description>Source mode passed to codexbar status. CLI is the safest default on Linux.</description>
+    </key>
+    <key name="show-provider-in-panel" type="s">
+      <default>''</default>
+      <summary>Provider ID shown in the panel</summary>
+      <description>Provider ID to prefer for panel text. Empty means first provider from CLI output.</description>
+    </key>
+    <key name="compact-mode" type="b">
+      <default>false</default>
+      <summary>Compact display mode</summary>
+      <description>Show less detail in provider rows.</description>
+    </key>
+  </schema>
+</schemalist>
