@@ -1,0 +1,244 @@
+.codexbar-panel-badge {
+    spacing: 6px;
+    padding: 2px 8px;
+    border-radius: 999px;
+}
+
+.codexbar-panel-badge-ready {
+    background-color: st-transparentize(-st-accent-color, 0.78);
+    color: inherit;
+}
+
+.codexbar-panel-badge-refreshing {
+    background-color: st-transparentize(-st-accent-color, 0.84);
+    color: inherit;
+}
+
+.codexbar-panel-badge-error {
+    background-color: st-transparentize(-st-accent-color, 0.84);
+    color: inherit;
+}
+
+.codexbar-panel-icon {
+    icon-size: 14px;
+}
+
+.codexbar-panel-label {
+    font-weight: 700;
+    font-size: 0.92em;
+}
+
+.codexbar-card-item {
+    padding: 0;
+}
+
+.codexbar-card {
+    min-width: 400px;
+    max-width: 400px;
+    padding: 8px;
+    border-radius: 12px;
+    background-color: transparent;
+    color: inherit;
+}
+
+.codexbar-tabs {
+    spacing: 3px;
+    padding: 2px;
+    border-radius: 10px;
+    background-color: st-transparentize(-st-accent-color, 0.92);
+}
+
+.codexbar-tab {
+    min-width: 54px;
+    min-height: 46px;
+    padding: 5px 5px;
+    border-radius: 8px;
+    background-color: transparent;
+    color: inherit;
+    border: 1px solid transparent;
+}
+
+.codexbar-tab:hover {
+    background-color: st-transparentize(-st-accent-color, 0.88);
+}
+
+.codexbar-tab-active {
+    background-color: -st-accent-color;
+    color: -st-accent-fg-color;
+}
+
+.codexbar-tab-error {
+    color: inherit;
+}
+
+.codexbar-tab-content {
+    spacing: 2px;
+}
+
+.codexbar-tab-icon {
+    icon-size: 16px;
+    color: inherit;
+}
+
+.codexbar-tab-label {
+    font-weight: 700;
+    font-size: 0.78em;
+}
+
+.codexbar-tab-meter {
+    min-height: 4px;
+    border-radius: 999px;
+    background-color: st-transparentize(-st-accent-color, 0.86);
+}
+
+.codexbar-tab-meter-fill,
+.codexbar-tab-meter-fill-error {
+    min-height: 4px;
+    border-radius: 999px;
+}
+
+.codexbar-tab-meter-fill,
+.codexbar-tab-meter-fill-error {
+    background-color: -st-accent-color;
+}
+
+.codexbar-tab-active .codexbar-tab-meter {
+    background-color: st-transparentize(-st-accent-fg-color, 0.72);
+}
+
+.codexbar-tab-active .codexbar-tab-meter-fill,
+.codexbar-tab-active .codexbar-tab-meter-fill-error {
+    background-color: -st-accent-fg-color;
+}
+
+.codexbar-divider {
+    min-height: 1px;
+    margin: 10px 2px;
+    background-color: st-transparentize(-st-accent-color, 0.84);
+}
+
+.codexbar-provider-detail-item {
+    padding: 0;
+}
+
+.codexbar-provider-detail {
+    spacing: 14px;
+    padding: 2px;
+}
+
+.codexbar-detail-header {
+    spacing: 12px;
+}
+
+.codexbar-detail-title {
+    color: inherit;
+    font-size: 1.18em;
+    font-weight: 800;
+}
+
+.codexbar-detail-subtitle {
+    color: inherit;
+    opacity: 170;
+    font-size: 0.92em;
+    font-weight: 600;
+}
+
+.codexbar-status-pill {
+    border-radius: 999px;
+    padding: 3px 9px;
+    font-weight: 800;
+    font-size: 0.78em;
+}
+
+.codexbar-status-pill-ok,
+.codexbar-status-pill-warning,
+.codexbar-status-pill-error {
+    color: inherit;
+    background-color: st-transparentize(-st-accent-color, 0.88);
+}
+
+.codexbar-usage-section,
+.codexbar-meta-section,
+.codexbar-error-card,
+.codexbar-empty-card {
+    spacing: 8px;
+}
+
+.codexbar-error-card,
+.codexbar-empty-card {
+    padding: 10px;
+    border-radius: 10px;
+    background-color: st-transparentize(-st-accent-color, 0.93);
+}
+
+.codexbar-section-title {
+    color: inherit;
+    font-size: 1.05em;
+    font-weight: 800;
+}
+
+.codexbar-progress-track {
+    min-height: 8px;
+    border-radius: 999px;
+    background-color: st-transparentize(-st-accent-color, 0.86);
+}
+
+.codexbar-progress-fill,
+.codexbar-progress-fill-error {
+    min-height: 8px;
+    border-radius: 999px;
+    background-color: -st-accent-color;
+}
+
+.codexbar-usage-primary {
+    color: inherit;
+    font-size: 0.98em;
+    font-weight: 700;
+}
+
+.codexbar-usage-row {
+    spacing: 10px;
+}
+
+.codexbar-usage-secondary,
+.codexbar-detail-muted {
+    color: inherit;
+    opacity: 170;
+    font-size: 0.92em;
+    font-weight: 600;
+}
+
+.codexbar-provider-error {
+    color: inherit;
+    font-weight: 700;
+}
+
+.codexbar-actions {
+    spacing: 2px;
+}
+
+.codexbar-action-button {
+    border-radius: 8px;
+    padding: 7px 8px;
+    background-color: transparent;
+    color: inherit;
+}
+
+.codexbar-action-button:hover {
+    background-color: st-transparentize(-st-accent-color, 0.90);
+}
+
+.codexbar-action-row {
+    spacing: 10px;
+}
+
+.codexbar-action-icon {
+    icon-size: 17px;
+    color: inherit;
+    opacity: 190;
+}
+
+.codexbar-action-label {
+    font-weight: 650;
+    font-size: 0.98em;
+}
