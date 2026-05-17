@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+provider=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --provider)
+      provider="${2:-}"
+      shift 2
+      ;;
+    --provider=*)
+      provider="${1#--provider=}"
+      shift
+      ;;
+    *)
+      shift
+      ;;
+  esac
+done
+
+case "$provider" in
+  codex)
+    cat <<'JSON'
+{"updatedAt":"2026-05-17T00:00:00Z","providers":[{"id":"codex","name":"Codex","status":"ok","used":25,"limit":100,"remaining":75,"resetAt":"2026-05-18T00:00:00Z","source":"cli"}]}
+JSON
+    ;;
+  claude)
+    cat <<'JSON'
+{"updatedAt":"2026-05-17T00:00:01Z","providers":[{"id":"claude","name":"Claude","status":"error","source":"cli","error":"Claude CLI not found"}]}
+JSON
+    exit 2
+    ;;
+  *)
+    cat <<JSON
+{"updatedAt":"2026-05-17T00:00:02Z","providers":[{"id":"${provider:-unknown}","name":"${provider:-unknown}","status":"error","source":"cli","error":"Unknown provider"}]}
+JSON
+    exit 2
+    ;;
+esac
