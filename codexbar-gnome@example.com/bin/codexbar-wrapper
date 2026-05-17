@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+REAL="${CODEXBAR_REAL:-$HOME/.local/bin/codexbar-real}"
+
+has_source=0
+for arg in "$@"; do
+  if [[ "$arg" == "--source" || "$arg" == --source=* ]]; then
+    has_source=1
+    break
+  fi
+done
+
+if [[ $# -eq 0 ]]; then
+  exec "$REAL" status --provider codex --source cli --json
+fi
+
+if [[ "$1" == "status" && "$has_source" -eq 0 ]]; then
+  exec "$REAL" "$@" --source cli
+fi
+
+if [[ "$1" == "usage" && "$has_source" -eq 0 ]]; then
+  exec "$REAL" "$@" --source cli
+fi
+
+exec "$REAL" "$@"
