@@ -2,7 +2,7 @@
   "uuid": "codexbar-gnome@example.com",
   "name": "CodexBar",
   "description": "Show AI provider usage from CodexBar in the GNOME top panel.",
-  "shell-version": ["47", "48"],
+  "shell-version": ["47", "48", "50", "50.1"],
   "settings-schema": "org.gnome.shell.extensions.codexbar",
   "version": 1
 }
