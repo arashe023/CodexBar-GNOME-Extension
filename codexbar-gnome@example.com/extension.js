@@ -9,6 +9,9 @@ import {CodexBarIndicator} from './ui/indicator.js';
 
 export default class CodexBarExtension extends Extension {
     enable() {
+        if (this._indicator)
+            this.disable();
+
         this._settings = new CodexBarSettings(this.getSettings());
         this._store = new CodexBarStore();
         this._bridge = new CliBridge({
@@ -56,5 +59,6 @@ export default class CodexBarExtension extends Extension {
         this._bridge?.setProviders(this._settings.enabledProviders);
         this._bridge?.setSourceMode(this._settings.sourceMode);
         this._scheduler?.setIntervalSeconds(this._settings.refreshIntervalSeconds);
+        this._scheduler?.refreshNow();
     }
 }
