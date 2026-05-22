@@ -35,7 +35,7 @@ if command -v gsettings >/dev/null && [[ -d "$EXT_DIR/schemas" ]]; then
   GSETTINGS_SCHEMA_DIR="$EXT_DIR/schemas" \
     gsettings set org.gnome.shell.extensions.codexbar source-mode "cli" || true
   GSETTINGS_SCHEMA_DIR="$EXT_DIR/schemas" \
-    gsettings set org.gnome.shell.extensions.codexbar enabled-providers "['codex', 'claude']" || true
+    gsettings set org.gnome.shell.extensions.codexbar enabled-providers "['codex', 'claude', 'gemini']" || true
 fi
 
 if command -v gnome-extensions >/dev/null; then

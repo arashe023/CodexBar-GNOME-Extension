@@ -13,7 +13,7 @@
       <description>How often the extension refreshes provider status.</description>
     </key>
     <key name="enabled-providers" type="as">
-      <default>['codex', 'claude']</default>
+      <default>['codex', 'claude', 'gemini']</default>
       <summary>Enabled providers</summary>
       <description>Provider IDs passed to codexbar status --json. The extension still reads only CLI JSON output.</description>
     </key>

@@ -19,7 +19,7 @@ function providerById(data, id) {
 async function testMixedProviderMerge() {
     const bridge = new CliBridge({
         commandPath: fakeCodexBar,
-        providers: ['codex', 'claude'],
+        providers: ['codex', 'claude', 'gemini'],
         sourceMode: 'cli',
         timeoutSeconds: 5,
     });
@@ -27,21 +27,26 @@ async function testMixedProviderMerge() {
     try {
         const data = await bridge.fetchStatus();
         assert(Array.isArray(data.providers), 'fetchStatus should return providers[]');
-        assert(data.providers.length === 2, `expected 2 providers, got ${data.providers.length}`);
+        assert(data.providers.length === 3, `expected 3 providers, got ${data.providers.length}`);
 
         const codex = providerById(data, 'codex');
         const claude = providerById(data, 'claude');
+        const gemini = providerById(data, 'gemini');
         assert(codex, 'codex result should be preserved');
         assert(claude, 'claude result should be preserved');
+        assert(gemini, 'gemini result should be preserved');
         assert(codex.status === 'ok', `codex should be ok, got ${codex.status}`);
         assert(codex.remaining === 75, `codex remaining should be preserved, got ${codex.remaining}`);
         assert(claude.status === 'error', `claude should be provider error, got ${claude.status}`);
         assert(claude.error === 'Claude CLI not found', 'claude provider error should be preserved');
+        assert(gemini.status === 'ok', `gemini should be ok, got ${gemini.status}`);
+        assert(gemini.source === 'api', `gemini should use api source, got ${gemini.source}`);
+        assert(gemini.remaining === 90, `gemini remaining should be preserved, got ${gemini.remaining}`);
 
         const store = new CodexBarStore();
         store.setData(data);
         assert(store.lastError === null, 'provider error must not become store/global error');
-        assert(store.getProviders().length === 2, 'store should retain merged providers');
+        assert(store.getProviders().length === 3, 'store should retain merged providers');
         store.destroy();
     } finally {
         bridge.destroy();

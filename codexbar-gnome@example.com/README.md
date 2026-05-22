@@ -34,7 +34,10 @@ Confirm the Shell-visible command:
 command -v codexbar
 codexbar status --json --provider codex
 codexbar status --json --provider claude
+codexbar status --json --provider gemini --source api
 ```
+
+The extension keeps the Linux-safe `cli` source for Codex and Claude, and uses the CLI's `api` source for Gemini.
 
 If GNOME Shell does not inherit your shell `PATH`, set an absolute command path:
 
@@ -64,7 +67,7 @@ Set the MVP provider list:
 
 ```bash
 GSETTINGS_SCHEMA_DIR="$HOME/.local/share/gnome-shell/extensions/codexbar-gnome@example.com/schemas" \
-  gsettings set org.gnome.shell.extensions.codexbar enabled-providers "['codex', 'claude']"
+  gsettings set org.gnome.shell.extensions.codexbar enabled-providers "['codex', 'claude', 'gemini']"
 GSETTINGS_SCHEMA_DIR="$HOME/.local/share/gnome-shell/extensions/codexbar-gnome@example.com/schemas" \
   gsettings set org.gnome.shell.extensions.codexbar source-mode "cli"
 ```

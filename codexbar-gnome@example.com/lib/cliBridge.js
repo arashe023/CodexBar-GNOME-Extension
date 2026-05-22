@@ -1,8 +1,13 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
-const DEFAULT_PROVIDERS = ['codex', 'claude'];
+const DEFAULT_PROVIDERS = ['codex', 'claude', 'gemini'];
 const DEFAULT_SOURCE_MODE = 'cli';
+const PROVIDER_SOURCE_MODE_OVERRIDES = {
+    gemini: {
+        cli: 'api',
+    },
+};
 
 export class CliBridge {
     constructor({
@@ -44,8 +49,9 @@ export class CliBridge {
 
         if (provider)
             argv.push('--provider', provider);
-        if (this._sourceMode)
-            argv.push('--source', this._sourceMode);
+        const sourceMode = this._sourceModeForProvider(provider);
+        if (sourceMode)
+            argv.push('--source', sourceMode);
 
         const data = await this._runJson(argv);
         if (!this._shouldRetryData(data))
@@ -219,7 +225,7 @@ export class CliBridge {
                 id: provider,
                 name: provider,
                 status: 'error',
-                source: this._sourceMode,
+                source: this._sourceModeForProvider(provider),
                 error: error instanceof Error ? error.message : String(error),
             }],
         };
@@ -228,6 +234,11 @@ export class CliBridge {
     _sanitizeSourceMode(sourceMode) {
         const value = String(sourceMode ?? '').trim();
         return value || DEFAULT_SOURCE_MODE;
+    }
+
+    _sourceModeForProvider(provider) {
+        const sourceMode = this._sourceMode;
+        return PROVIDER_SOURCE_MODE_OVERRIDES[provider]?.[sourceMode] ?? sourceMode;
     }
 
     _shouldRetryData(data) {
