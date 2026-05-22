@@ -1,5 +1,7 @@
 # CodexBar GNOME Extension
 
+[![GNOME Extension CI](https://github.com/steipete/codexbar/actions/workflows/gnome-extension.yml/badge.svg)](https://github.com/steipete/codexbar/actions/workflows/gnome-extension.yml)
+
 Show AI provider usage (Codex, Claude, Gemini) from the
 [CodexBar CLI](https://github.com/steipete/codexbar) in the GNOME top panel.
 

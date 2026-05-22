@@ -1,0 +1,52 @@
+name: GNOME Extension
+
+on:
+  push:
+    branches: ['*']
+    tags: ['v*']
+  pull_request:
+
+concurrency:
+  group: gnome-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-and-package:
+    name: Validate and package
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write   # required only for the release step
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            gjs \
+            libglib2.0-bin \
+            zip
+
+      - name: Validate extension (dev-check.sh)
+        run: bash codexbar-gnome@example.com/dev-check.sh
+
+      - name: Build release ZIP (package.sh)
+        run: bash codexbar-gnome@example.com/package.sh
+
+      - name: Upload ZIP as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: codexbar-gnome-extension
+          path: codexbar-gnome@example.com.zip
+          if-no-files-found: error
+          retention-days: 30
+
+      # ── Publish GitHub Release on version tags ────────────────────────────
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: codexbar-gnome@example.com.zip
+          generate_release_notes: true
