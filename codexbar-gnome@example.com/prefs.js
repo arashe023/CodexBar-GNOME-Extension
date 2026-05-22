@@ -3,6 +3,8 @@ import Gio from 'gi://Gio';
 import Gtk from 'gi://Gtk';
 
 import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
+import {CliBridge} from './lib/cliBridge.js';
+import {formatRelativeUpdatedAt} from './lib/formatters.js';
 
 const KNOWN_PROVIDERS = [
     {id: 'codex', label: 'Codex'},
@@ -99,5 +101,102 @@ export default class CodexBarPreferences extends ExtensionPreferences {
         });
         settings.bind('compact-mode', compactRow, 'active', Gio.SettingsBindFlags.DEFAULT);
         displayGroup.add(compactRow);
+
+        // ── Status (read-only diagnostic) ────────────────────────────────────
+        const statusGroup = new Adw.PreferencesGroup({
+            title: 'Provider Status',
+            description: 'Fetched once when this window opens. Use Refresh to update.',
+        });
+        page.add(statusGroup);
+
+        // One ActionRow per known provider — subtitle shows live status text
+        const statusRows = {};
+        for (const provider of KNOWN_PROVIDERS) {
+            const row = new Adw.ActionRow({
+                title: provider.label,
+                subtitle: '—',
+            });
+            statusGroup.add(row);
+            statusRows[provider.id] = row;
+        }
+
+        // Refresh action row with icon button
+        const refreshRow = new Adw.ActionRow({title: 'Refresh'});
+        const refreshBtn = new Gtk.Button({
+            icon_name: 'view-refresh-symbolic',
+            valign: Gtk.Align.CENTER,
+            css_classes: ['flat'],
+        });
+        refreshRow.add_suffix(refreshBtn);
+        refreshRow.activatable_widget = refreshBtn;
+        statusGroup.add(refreshRow);
+
+        // ── Status fetch ──────────────────────────────────────────────────────
+        let bridge = null;
+        let fetching = false;
+        let closed = false;
+
+        const fetchStatus = async () => {
+            if (fetching || closed)
+                return;
+
+            fetching = true;
+            refreshBtn.sensitive = false;
+            for (const provider of KNOWN_PROVIDERS)
+                statusRows[provider.id].subtitle = 'Checking…';
+
+            // Build a short-lived bridge from the current settings values
+            bridge?.destroy();
+            bridge = new CliBridge({
+                commandPath: settings.get_string('command-path') || 'codexbar',
+                providers: settings.get_strv('enabled-providers'),
+                sourceMode: settings.get_string('source-mode') || 'cli',
+                timeoutSeconds: 15,
+            });
+
+            try {
+                const data = await bridge.fetchStatus();
+                if (closed)
+                    return;
+
+                for (const p of data.providers ?? []) {
+                    const row = statusRows[p.id];
+                    if (!row)
+                        continue;
+
+                    if (p.error) {
+                        row.subtitle = `Error: ${p.error}`;
+                    } else {
+                        const when = formatRelativeUpdatedAt(p.updatedAt);
+                        row.subtitle = `${(p.status ?? 'ok').toUpperCase()} · ${when}`;
+                    }
+                }
+            } catch (error) {
+                if (closed)
+                    return;
+
+                const msg = error instanceof Error ? error.message : String(error);
+                for (const provider of KNOWN_PROVIDERS)
+                    statusRows[provider.id].subtitle = `Failed: ${msg}`;
+            } finally {
+                fetching = false;
+                if (!closed)
+                    refreshBtn.sensitive = true;
+                bridge?.destroy();
+                bridge = null;
+            }
+        };
+
+        refreshBtn.connect('clicked', () => fetchStatus());
+
+        // Fire initial fetch when the window opens
+        fetchStatus();
+
+        // Ensure the short-lived bridge is destroyed if the window closes mid-fetch
+        window.connect('destroy', () => {
+            closed = true;
+            bridge?.destroy();
+            bridge = null;
+        });
     }
 }
