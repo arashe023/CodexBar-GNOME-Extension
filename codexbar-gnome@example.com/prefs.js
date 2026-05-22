@@ -4,6 +4,14 @@ import Gtk from 'gi://Gtk';
 
 import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
+const KNOWN_PROVIDERS = [
+    {id: 'codex', label: 'Codex'},
+    {id: 'claude', label: 'Claude'},
+    {id: 'gemini', label: 'Gemini'},
+];
+
+const SOURCE_VALUES = ['cli', 'auto', 'oauth', 'api', 'web'];
+
 export default class CodexBarPreferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {
         const settings = this.getSettings();
@@ -14,19 +22,37 @@ export default class CodexBarPreferences extends ExtensionPreferences {
         });
         window.add(page);
 
-        const commandGroup = new Adw.PreferencesGroup({
-            title: 'Backend',
+        // ── Providers ────────────────────────────────────────────────────────
+        const providersGroup = new Adw.PreferencesGroup({
+            title: 'Providers',
+            description: 'Choose which providers to fetch status for.',
         });
-        page.add(commandGroup);
+        page.add(providersGroup);
 
-        const commandRow = new Adw.EntryRow({
-            title: 'Command path',
-        });
+        for (const provider of KNOWN_PROVIDERS) {
+            const row = new Adw.SwitchRow({title: provider.label});
+            row.active = settings.get_strv('enabled-providers').includes(provider.id);
+            row.connect('notify::active', () => {
+                const current = settings.get_strv('enabled-providers');
+                const next = row.active
+                    ? (current.includes(provider.id) ? current : [...current, provider.id])
+                    : current.filter(p => p !== provider.id);
+                settings.set_strv('enabled-providers', next);
+            });
+            providersGroup.add(row);
+        }
+
+        // ── Backend ──────────────────────────────────────────────────────────
+        const backendGroup = new Adw.PreferencesGroup({title: 'Backend'});
+        page.add(backendGroup);
+
+        const commandRow = new Adw.EntryRow({title: 'Command path'});
         settings.bind('command-path', commandRow, 'text', Gio.SettingsBindFlags.DEFAULT);
-        commandGroup.add(commandRow);
+        backendGroup.add(commandRow);
 
         const intervalRow = new Adw.SpinRow({
             title: 'Refresh interval',
+            subtitle: 'Seconds between automatic status refreshes',
             adjustment: new Gtk.Adjustment({
                 lower: 30,
                 upper: 3600,
@@ -39,39 +65,26 @@ export default class CodexBarPreferences extends ExtensionPreferences {
             intervalRow,
             'value',
             Gio.SettingsBindFlags.DEFAULT);
-        commandGroup.add(intervalRow);
-
-        const providersRow = new Adw.EntryRow({
-            title: 'Enabled providers',
-        });
-        providersRow.text = settings.get_strv('enabled-providers').join(',');
-        providersRow.connect('changed', () => {
-            const providers = providersRow.text
-                .split(',')
-                .map(provider => provider.trim())
-                .filter(provider => provider.length > 0);
-            settings.set_strv('enabled-providers', providers);
-        });
-        commandGroup.add(providersRow);
+        backendGroup.add(intervalRow);
 
         const sourceRow = new Adw.ComboRow({
             title: 'Source mode',
-            model: Gtk.StringList.new(['cli', 'auto', 'oauth', 'api', 'web']),
+            subtitle: 'Data source passed to codexbar status (cli is safest on Linux)',
+            model: Gtk.StringList.new(SOURCE_VALUES),
         });
-        const sourceValues = ['cli', 'auto', 'oauth', 'api', 'web'];
-        sourceRow.selected = Math.max(0, sourceValues.indexOf(settings.get_string('source-mode')));
+        sourceRow.selected = Math.max(0, SOURCE_VALUES.indexOf(settings.get_string('source-mode')));
         sourceRow.connect('notify::selected', () => {
-            settings.set_string('source-mode', sourceValues[sourceRow.selected] ?? 'cli');
+            settings.set_string('source-mode', SOURCE_VALUES[sourceRow.selected] ?? 'cli');
         });
-        commandGroup.add(sourceRow);
+        backendGroup.add(sourceRow);
 
-        const displayGroup = new Adw.PreferencesGroup({
-            title: 'Display',
-        });
+        // ── Display ──────────────────────────────────────────────────────────
+        const displayGroup = new Adw.PreferencesGroup({title: 'Display'});
         page.add(displayGroup);
 
         const panelProviderRow = new Adw.EntryRow({
             title: 'Provider shown in panel',
+            show_apply_button: false,
         });
         settings.bind(
             'show-provider-in-panel',
@@ -82,6 +95,7 @@ export default class CodexBarPreferences extends ExtensionPreferences {
 
         const compactRow = new Adw.SwitchRow({
             title: 'Compact mode',
+            subtitle: 'Show less detail in provider rows',
         });
         settings.bind('compact-mode', compactRow, 'active', Gio.SettingsBindFlags.DEFAULT);
         displayGroup.add(compactRow);
