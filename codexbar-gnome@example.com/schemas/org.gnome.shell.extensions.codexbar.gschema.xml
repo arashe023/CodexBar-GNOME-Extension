@@ -29,6 +29,40 @@
       <summary>Provider source mode</summary>
       <description>Source mode passed to codexbar status. CLI is the safest default on Linux.</description>
     </key>
+    <key name="codex-source-mode" type="s">
+      <choices>
+        <choice value="oauth"/>
+        <choice value="cli"/>
+      </choices>
+      <default>'oauth'</default>
+      <summary>Codex source mode</summary>
+      <description>Data source passed to codexbar status for Codex.</description>
+    </key>
+    <key name="claude-source-mode" type="s">
+      <choices>
+        <choice value="oauth"/>
+        <choice value="cli"/>
+      </choices>
+      <default>'oauth'</default>
+      <summary>Claude source mode</summary>
+      <description>Data source passed to codexbar status for Claude.</description>
+    </key>
+    <key name="gemini-source-mode" type="s">
+      <choices>
+        <choice value="api"/>
+      </choices>
+      <default>'api'</default>
+      <summary>Gemini source mode</summary>
+      <description>Data source passed to codexbar status for Gemini.</description>
+    </key>
+    <key name="dev-source-mode" type="s">
+      <choices>
+        <choice value="mock"/>
+      </choices>
+      <default>'mock'</default>
+      <summary>Development source mode</summary>
+      <description>Mock data source used by the Development provider.</description>
+    </key>
     <key name="show-provider-in-panel" type="s">
       <default>''</default>
       <summary>Provider ID shown in the panel</summary>

@@ -62,6 +62,10 @@ if command -v gsettings >/dev/null 2>&1 && [[ -d "$EXT_DIR/schemas" ]]; then
         _gs command-path "codexbar"
     fi
     _gs source-mode "cli"
+    _gs codex-source-mode "oauth"
+    _gs claude-source-mode "oauth"
+    _gs gemini-source-mode "api"
+    _gs dev-source-mode "mock"
     _gs enabled-providers "['codex', 'claude', 'gemini']"
 fi
 

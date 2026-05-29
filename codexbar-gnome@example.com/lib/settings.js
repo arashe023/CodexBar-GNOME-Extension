@@ -20,6 +20,15 @@ export class CodexBarSettings {
         return this._settings.get_string('source-mode') || 'cli';
     }
 
+    get sourceModes() {
+        return {
+            codex: this._settings.get_string('codex-source-mode') || this.sourceMode,
+            claude: this._settings.get_string('claude-source-mode') || this.sourceMode,
+            gemini: this._settings.get_string('gemini-source-mode') || 'api',
+            dev: this._settings.get_string('dev-source-mode') || 'mock',
+        };
+    }
+
     get showProviderInPanel() {
         return this._settings.get_string('show-provider-in-panel');
     }

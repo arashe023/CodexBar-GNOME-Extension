@@ -18,6 +18,7 @@ export default class CodexBarExtension extends Extension {
             commandPath: this._settings.commandPath,
             providers: this._settings.enabledProviders,
             sourceMode: this._settings.sourceMode,
+            sourceModes: this._settings.sourceModes,
             timeoutSeconds: 20,
         });
         this._scheduler = new RefreshScheduler({
@@ -58,6 +59,7 @@ export default class CodexBarExtension extends Extension {
         this._bridge?.setCommandPath(this._settings.commandPath);
         this._bridge?.setProviders(this._settings.enabledProviders);
         this._bridge?.setSourceMode(this._settings.sourceMode);
+        this._bridge?.setSourceModes(this._settings.sourceModes);
         this._scheduler?.setIntervalSeconds(this._settings.refreshIntervalSeconds);
         this._scheduler?.refreshNow();
     }
