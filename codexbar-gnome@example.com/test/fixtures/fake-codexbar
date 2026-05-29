@@ -3,6 +3,11 @@ set -euo pipefail
 
 provider=""
 source_mode=""
+enabled_mode=""
+api_key_stdin="false"
+api_key_value=""
+command="${1:-}"
+subcommand="${2:-}"
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --provider)
@@ -21,16 +26,53 @@ while [[ $# -gt 0 ]]; do
       source_mode="${1#--source=}"
       shift
       ;;
+    --enabled)
+      enabled_mode="${2:-}"
+      shift 2
+      ;;
+    --enabled=*)
+      enabled_mode="${1#--enabled=}"
+      shift
+      ;;
+    --api-key-stdin)
+      api_key_stdin="true"
+      shift
+      ;;
     *)
       shift
       ;;
   esac
 done
 
+if [[ "$api_key_stdin" == "true" ]]; then
+  IFS= read -r api_key_value || true
+fi
+
+if [[ "$command" == "config" && "$subcommand" == "dump" ]]; then
+  cat <<'JSON'
+{"version":1,"providers":[{"id":"codex","enabled":true,"source":"oauth"},{"id":"claude","enabled":true,"source":"cli"},{"id":"gemini","enabled":true,"source":"api"},{"id":"dev","enabled":false,"source":"mock"}]}
+JSON
+  exit 0
+fi
+
+if [[ "$command" == "config" && "$subcommand" == "set-provider" ]]; then
+  selected_provider="${provider:-codex}"
+  selected_enabled="${enabled_mode:-true}"
+  selected_source="${source_mode:-oauth}"
+  has_api_key="false"
+  if [[ -n "$api_key_value" ]]; then
+    has_api_key="true"
+  fi
+  cat <<JSON
+{"version":1,"providers":[{"id":"${selected_provider}","enabled":${selected_enabled},"source":"${selected_source}","hasApiKey":${has_api_key}}]}
+JSON
+  exit 0
+fi
+
 case "$provider" in
   codex)
-    cat <<'JSON'
-{"updatedAt":"2026-05-17T00:00:00Z","providers":[{"id":"codex","name":"Codex","status":"ok","used":25,"limit":100,"remaining":75,"resetAt":"2026-05-18T00:00:00Z","source":"cli"}]}
+    cat <<JSON
+{"schemaVersion":2,"updatedAt":"2026-05-17T00:00:00Z","providers":[{"id":"codex","name":"Codex","account":"user@example.com","plan":"Pro","version":"1.2.3","status":"ok","statusDescription":"Operational","used":25,"limit":100,"remaining":75,"resetAt":"2026-05-18T00:00:00Z","windows":[{"id":"session","title":"Session","used":25,"limit":100,"remaining":75,"resetAt":"2026-05-18T00:00:00Z","resetDescription":null},{"id":"weekly","title":"Weekly","used":40,"limit":100,"remaining":60,"resetAt":null,"resetDescription":"Fri at 9:00 AM"}],"credits":{"remaining":42.5,"updatedAt":"2026-05-17T00:00:00Z"},"source":"${source_mode:-unset}"}]}
 JSON
     ;;
   claude)
@@ -47,7 +89,40 @@ JSON
       exit 2
     fi
     cat <<'JSON'
-{"updatedAt":"2026-05-17T00:00:02Z","providers":[{"id":"gemini","name":"Gemini","status":"ok","used":10,"limit":100,"remaining":90,"resetAt":"2026-05-18T06:00:00Z","source":"api"}]}
+{"schemaVersion":2,"updatedAt":"2026-05-17T00:00:02Z","providers":[{"id":"gemini","name":"Gemini","status":"ok","used":10,"limit":100,"remaining":90,"resetAt":"2026-05-18T06:00:00Z","source":"api"}]}
+JSON
+    ;;
+  degraded)
+    cat <<'JSON'
+{"schemaVersion":2,"updatedAt":"2026-05-17T00:00:03Z","providers":[{"id":"degraded","name":"Degraded","status":"major","statusDescription":"Partial outage","source":"cli","used":72,"limit":100,"remaining":28}]}
+JSON
+    ;;
+  auth_missing)
+    cat <<'JSON'
+{"schemaVersion":2,"updatedAt":"2026-05-17T00:00:04Z","providers":[{"id":"auth_missing","name":"Auth Missing","status":"error","source":"cli","error":{"code":"auth_missing","message":"Login required","retriable":false,"category":"auth"}}]}
+JSON
+    exit 2
+    ;;
+  quota_exceeded)
+    cat <<'JSON'
+{"schemaVersion":2,"updatedAt":"2026-05-17T00:00:05Z","providers":[{"id":"quota_exceeded","name":"Quota Exceeded","status":"error","source":"cli","error":{"code":"quota_exceeded","message":"Quota exceeded for this window","retriable":false,"category":"quota"}}]}
+JSON
+    exit 2
+    ;;
+  network_error)
+    cat <<'JSON'
+{"schemaVersion":2,"updatedAt":"2026-05-17T00:00:06Z","providers":[{"id":"network_error","name":"Network Error","status":"error","source":"cli","error":{"code":"network_error","message":"Network timeout while fetching usage","retriable":true,"category":"network"}}]}
+JSON
+    exit 2
+    ;;
+  partial_data)
+    cat <<'JSON'
+{"schemaVersion":2,"updatedAt":"2026-05-17T00:00:07Z","providers":[{"id":"partial_data","name":"Partial Data","status":"ok","source":"cli","statusDescription":"Provider returned partial data"}]}
+JSON
+    ;;
+  disabled)
+    cat <<'JSON'
+{"schemaVersion":2,"updatedAt":"2026-05-17T00:00:08Z","providers":[{"id":"disabled","name":"Disabled","status":"none","statusDescription":"Disabled in config","source":"cli"}]}
 JSON
     ;;
   *)
