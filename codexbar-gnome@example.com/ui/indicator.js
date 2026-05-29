@@ -11,30 +11,8 @@ import {
     formatRelativeUpdatedAt,
     truncateText,
 } from '../lib/formatters.js';
+import {getProviderMeta} from '../lib/providerRegistry.js';
 import {ProviderRow} from './providerRow.js';
-
-const PROVIDER_META = {
-    codex: {
-        icon: 'applications-science-symbolic',
-        dashboard: 'https://chatgpt.com/codex/settings/usage',
-        status: 'https://status.openai.com/',
-    },
-    claude: {
-        icon: 'weather-clear-symbolic',
-        dashboard: 'https://claude.ai/settings/usage',
-        status: 'https://status.claude.com/',
-    },
-    gemini: {
-        icon: 'starred-symbolic',
-        dashboard: 'https://aistudio.google.com/',
-        status: 'https://status.cloud.google.com/',
-    },
-    copilot: {
-        icon: 'system-users-symbolic',
-        dashboard: 'https://github.com/settings/copilot',
-        status: 'https://www.githubstatus.com/',
-    },
-};
 
 export const CodexBarIndicator = GObject.registerClass(
 class CodexBarIndicator extends PanelMenu.Button {
@@ -117,6 +95,7 @@ class CodexBarIndicator extends PanelMenu.Button {
     _syncPanelStyle() {
         this._panelBox.remove_style_class_name('codexbar-panel-badge-error');
         this._panelBox.remove_style_class_name('codexbar-panel-badge-refreshing');
+        this._panelBox.remove_style_class_name('codexbar-panel-badge-stale');
         this._panelBox.remove_style_class_name('codexbar-panel-badge-ready');
 
         const activeProvider = this._activeProvider();
@@ -126,9 +105,12 @@ class CodexBarIndicator extends PanelMenu.Button {
         } else if (this._store.isRefreshing) {
             this._panelBox.add_style_class_name('codexbar-panel-badge-refreshing');
             this._panelIcon.icon_name = 'view-refresh-symbolic';
+        } else if (this._store.isStale) {
+            this._panelBox.add_style_class_name('codexbar-panel-badge-stale');
+            this._panelIcon.icon_name = 'dialog-warning-symbolic';
         } else {
             this._panelBox.add_style_class_name('codexbar-panel-badge-ready');
-            this._panelIcon.icon_name = PROVIDER_META[activeProvider?.id]?.icon ?? 'utilities-system-monitor-symbolic';
+            this._panelIcon.icon_name = getProviderMeta(activeProvider?.id).icon ?? 'utilities-system-monitor-symbolic';
         }
     }
 
@@ -150,6 +132,8 @@ class CodexBarIndicator extends PanelMenu.Button {
 
             if (this._store.lastError)
                 card.add_child(this._buildShellError());
+            else if (this._store.isStale)
+                card.add_child(this._buildStaleNotice());
 
             if (activeProvider) {
                 const detail = new ProviderRow(activeProvider, {
@@ -196,12 +180,12 @@ class CodexBarIndicator extends PanelMenu.Button {
             });
 
             content.add_child(new St.Icon({
-                icon_name: PROVIDER_META[provider.id]?.icon ?? 'application-x-executable-symbolic',
+                icon_name: getProviderMeta(provider.id).icon,
                 style_class: 'codexbar-tab-icon',
                 x_align: Clutter.ActorAlign.CENTER,
             }));
             content.add_child(new St.Label({
-                text: provider.name || provider.id || 'AI',
+                text: provider.name || getProviderMeta(provider.id).name || provider.id || 'AI',
                 x_align: Clutter.ActorAlign.CENTER,
                 style_class: 'codexbar-tab-label',
             }));
@@ -256,6 +240,25 @@ class CodexBarIndicator extends PanelMenu.Button {
         return box;
     }
 
+    _buildStaleNotice() {
+        const box = new St.BoxLayout({
+            vertical: true,
+            style_class: 'codexbar-error-card',
+        });
+        box.add_child(new St.Label({
+            text: 'Showing cached status',
+            style_class: 'codexbar-section-title',
+        }));
+        const reason = this._store.staleReason
+            ? truncateText(this._store.staleReason, 180)
+            : 'Latest refresh failed. Retry to update.';
+        box.add_child(new St.Label({
+            text: reason,
+            style_class: 'codexbar-provider-error',
+        }));
+        return box;
+    }
+
     _buildEmptyState() {
         const box = new St.BoxLayout({
             vertical: true,
@@ -282,7 +285,7 @@ class CodexBarIndicator extends PanelMenu.Button {
             this._scheduler?.refreshNow();
         }));
 
-        const meta = PROVIDER_META[activeProvider?.id] ?? {};
+        const meta = getProviderMeta(activeProvider?.id);
         if (meta.dashboard)
             box.add_child(this._buildAction('office-chart-bar-symbolic', 'Usage Dashboard', () => this._openUri(meta.dashboard)));
         if (meta.status)

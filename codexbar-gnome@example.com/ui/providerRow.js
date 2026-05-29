@@ -5,12 +5,14 @@ import St from 'gi://St';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {
+    formatCredits,
     formatPercent,
     formatProviderMetric,
     formatRelativeUpdatedAt,
     formatResetDistance,
     truncateText,
 } from '../lib/formatters.js';
+import {getProviderMeta} from '../lib/providerRegistry.js';
 
 const PROGRESS_WIDTH = 366;
 
@@ -37,29 +39,34 @@ class ProviderRow extends PopupMenu.PopupBaseMenuItem {
             const windows = this._windows(provider);
             for (const window of windows)
                 box.add_child(this._buildUsageSection(window));
-            if (!compact)
-                box.add_child(this._buildMetaSection(provider, windows));
+            box.add_child(this._buildMetaSection(provider, windows, {compact}));
         }
 
         this.add_child(box);
     }
 
     _buildHeader(provider) {
+        const meta = getProviderMeta(provider.id);
         const header = new St.BoxLayout({
             x_expand: true,
             style_class: 'codexbar-detail-header',
         });
+        header.add_child(new St.Icon({
+            icon_name: meta.icon,
+            y_align: Clutter.ActorAlign.CENTER,
+            style_class: 'codexbar-detail-icon',
+        }));
 
         const titleBox = new St.BoxLayout({
             vertical: true,
             x_expand: true,
         });
         titleBox.add_child(new St.Label({
-            text: provider.name || provider.id || 'Provider',
+            text: provider.name || meta.name || provider.id || 'Provider',
             style_class: 'codexbar-detail-title',
         }));
         titleBox.add_child(new St.Label({
-            text: formatRelativeUpdatedAt(provider.updatedAt),
+            text: this._headerSubtitle(provider),
             style_class: 'codexbar-detail-subtitle',
         }));
 
@@ -85,9 +92,10 @@ class ProviderRow extends PopupMenu.PopupBaseMenuItem {
             style_class: 'codexbar-section-title',
         }));
         box.add_child(new St.Label({
-            text: truncateText(provider.error, 220),
+            text: truncateText(this._errorMessage(provider.error), 220),
             style_class: 'codexbar-provider-error',
         }));
+        box.add_child(this._buildMetaSection(provider, []));
         return box;
     }
 
@@ -146,7 +154,33 @@ class ProviderRow extends PopupMenu.PopupBaseMenuItem {
         return track;
     }
 
-    _buildMetaSection(provider, windows) {
+    _buildMetaSection(provider, windows, {compact = false} = {}) {
+        const rows = [];
+        const statusDescription = String(provider?.statusDescription ?? '').trim();
+        const version = String(provider?.version ?? '').trim();
+        const account = String(provider?.account ?? '').trim();
+        const plan = String(provider?.plan ?? '').trim();
+        const credits = formatCredits(provider?.credits);
+
+        if (statusDescription)
+            rows.push(['Status', statusDescription]);
+        if (provider.source)
+            rows.push(['Source', provider.source]);
+        if (compact && rows.length > 0)
+            return this._buildMetaGrid(provider, rows);
+
+        if (version)
+            rows.push(['Version', version]);
+        if (account)
+            rows.push(['Account', account]);
+        if (plan)
+            rows.push(['Plan', plan]);
+        if (credits)
+            rows.push(['Credits', credits]);
+
+        if (rows.length > 0)
+            return this._buildMetaGrid(provider, rows);
+
         const box = new St.BoxLayout({
             vertical: true,
             style_class: 'codexbar-meta-section',
@@ -161,14 +195,38 @@ class ProviderRow extends PopupMenu.PopupBaseMenuItem {
                 }));
             }
         }
+        return box;
+    }
 
-        if (provider.source) {
+    _buildMetaGrid(provider, rows) {
+        const box = new St.BoxLayout({
+            vertical: true,
+            style_class: 'codexbar-meta-section',
+        });
+        for (const [label, value] of rows) {
+            const row = new St.BoxLayout({
+                x_expand: true,
+                style_class: 'codexbar-meta-row',
+            });
+            row.add_child(new St.Label({
+                text: label,
+                style_class: 'codexbar-meta-label',
+            }));
+            row.add_child(new St.Label({
+                text: truncateText(value, 140),
+                x_expand: true,
+                x_align: Clutter.ActorAlign.END,
+                style_class: 'codexbar-meta-value',
+            }));
+            box.add_child(row);
+        }
+
+        if (rows.length === 0 && provider.source) {
             box.add_child(new St.Label({
                 text: `Source: ${provider.source}`,
                 style_class: 'codexbar-detail-muted',
             }));
         }
-
         return box;
     }
 
@@ -239,6 +297,18 @@ class ProviderRow extends PopupMenu.PopupBaseMenuItem {
         return provider.status || 'Unknown';
     }
 
+    _headerSubtitle(provider) {
+        const parts = [];
+        const updatedAt = formatRelativeUpdatedAt(provider.updatedAt);
+        if (updatedAt)
+            parts.push(updatedAt);
+        if (provider.stale)
+            parts.push('stale');
+        if (provider.source)
+            parts.push(provider.source);
+        return parts.join(' · ') || 'Status unknown';
+    }
+
     _statusClass(provider) {
         const status = String(provider.status ?? 'unknown').toLowerCase();
         if (provider.error || status === 'error')
@@ -246,5 +316,15 @@ class ProviderRow extends PopupMenu.PopupBaseMenuItem {
         if (status === 'ok' || status === 'none')
             return 'codexbar-status-pill codexbar-status-pill-ok';
         return 'codexbar-status-pill codexbar-status-pill-warning';
+    }
+
+    _errorMessage(error) {
+        if (!error)
+            return '';
+        if (typeof error === 'string')
+            return error;
+        if (typeof error === 'object')
+            return String(error.message ?? '');
+        return String(error);
     }
 });
