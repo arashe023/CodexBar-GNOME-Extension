@@ -1,0 +1,43 @@
+{
+  "name": "codexbar-gnome-extension",
+  "version": "0.1.0-rc.1",
+  "description": "CodexBar GNOME Shell extension package (installable source and release ZIP builder).",
+  "keywords": [
+    "gnome",
+    "gnome-shell",
+    "extension",
+    "codexbar",
+    "ai"
+  ],
+  "homepage": "https://github.com/arashe023/CodexBar-GNOME-Extension",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/arashe023/CodexBar-GNOME-Extension.git"
+  },
+  "bugs": {
+    "url": "https://github.com/arashe023/CodexBar-GNOME-Extension/issues"
+  },
+  "license": "MIT",
+  "author": "Arashe",
+  "files": [
+    "metadata.json",
+    "extension.js",
+    "prefs.js",
+    "stylesheet.css",
+    "install.sh",
+    "README.md",
+    "package.sh",
+    "lib",
+    "ui",
+    "bin",
+    "schemas"
+  ],
+  "scripts": {
+    "check": "bash ./dev-check.sh",
+    "build:zip": "bash ./package.sh",
+    "pack:dry-run": "npm pack --dry-run"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
