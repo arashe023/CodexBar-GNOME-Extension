@@ -4,6 +4,9 @@ export class CodexBarStore {
         this.lastUpdated = null;
         this.isRefreshing = false;
         this.lastError = null;
+        this.isStale = false;
+        this.staleReason = null;
+        this.staleAt = null;
         this._listeners = new Set();
         this._destroyed = false;
     }
@@ -15,6 +18,9 @@ export class CodexBarStore {
         this.providers = Array.isArray(data?.providers) ? data.providers : [];
         this.lastUpdated = data?.updatedAt ?? new Date().toISOString();
         this.lastError = null;
+        this.isStale = Boolean(data?.stale);
+        this.staleReason = typeof data?.staleReason === 'string' ? data.staleReason : null;
+        this.staleAt = data?.staleAt ?? null;
         this._emitChange();
     }
 
@@ -23,6 +29,9 @@ export class CodexBarStore {
             return;
 
         this.lastError = error instanceof Error ? error.message : String(error);
+        this.isStale = false;
+        this.staleReason = null;
+        this.staleAt = null;
         this._emitChange();
     }
 
@@ -57,6 +66,9 @@ export class CodexBarStore {
         this.lastUpdated = null;
         this.lastError = null;
         this.isRefreshing = false;
+        this.isStale = false;
+        this.staleReason = null;
+        this.staleAt = null;
     }
 
     _emitChange() {

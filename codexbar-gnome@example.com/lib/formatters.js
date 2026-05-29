@@ -3,6 +3,8 @@ export function formatPanelText(store, {providerId = ''} = {}) {
         return 'AI!';
     if (store.isRefreshing)
         return 'AI…';
+    if (store.isStale)
+        return 'AI~';
 
     const providers = store.getProviders();
     const provider = providerId
@@ -31,6 +33,14 @@ export function formatProviderMetric(provider, {preferRemaining = false} = {}) {
     if (remaining !== null)
         return `${formatNumber(remaining)} left`;
     return '';
+}
+
+export function formatCredits(credits) {
+    const remaining = asNumber(credits?.remaining);
+    if (remaining === null)
+        return '';
+
+    return `${formatNumber(remaining)} credits`;
 }
 
 export function formatReset(value) {
